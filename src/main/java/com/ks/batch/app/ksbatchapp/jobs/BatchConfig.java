@@ -17,6 +17,7 @@ import org.springframework.transaction.PlatformTransactionManager;
  * より複雑なジョブフローやステップ処理が必要になる場合があります。
  */
 // @Configuration
+@SuppressWarnings("unused")
 public class BatchConfig {
     @Bean
     public Job sampleJob(JobRepository jobRepository, Step sampleStep) {
