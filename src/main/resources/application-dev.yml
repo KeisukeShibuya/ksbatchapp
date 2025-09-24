@@ -13,5 +13,5 @@ aws:
   sqs:
     endpoint: http://localhost:9324 # ElasticMQのエンドポイント
     region: ap-northeast-1 # リージョン（ElasticMQ利用の場合はどこでもいいが、ここでは東京リージョンを指定）
-    access-key: accessKey
-    secret-key: secretKey
+    accessKey: accessKey
+    secretKey: secretKey

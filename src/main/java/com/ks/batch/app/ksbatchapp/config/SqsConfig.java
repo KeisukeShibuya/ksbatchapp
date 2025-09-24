@@ -1,6 +1,7 @@
 package com.ks.batch.app.ksbatchapp.config;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
@@ -17,6 +18,7 @@ import java.net.URI;
  * ローカルのElasticMQエンドポイントを使用し、AWSリージョンやモック認証情報を接続のために設定しています。
  */
 @Configuration
+@EnableConfigurationProperties(SqsConfigurationProperties.class)
 @RequiredArgsConstructor
 public class SqsConfig {
 
