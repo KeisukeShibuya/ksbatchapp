@@ -19,7 +19,7 @@ public class JobDbRegisterConfig {
                                PlatformTransactionManager transactionManager,
                                SampleItemRepository sampleItemRepository) {
         return new StepBuilder("dbRegisterStep", jobRepository)
-                .tasklet((contribution, chunkContext) -> {
+                .tasklet((_, chunkContext) -> {
 
                     // パラメータ取得
                     String param = (String) chunkContext.getStepContext().getJobParameters().get("param");

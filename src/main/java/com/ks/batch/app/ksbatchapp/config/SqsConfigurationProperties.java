@@ -10,4 +10,5 @@ public class SqsConfigurationProperties {
     private String region;
     private String accessKey;
     private String secretKey;
+    private String queueName; // ポーリング対象のキュー名
 }

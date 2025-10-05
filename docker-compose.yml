@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  elasticmq-mybatapp:
+    image: softwaremill/elasticmq-native:latest
+    container_name: elasticmq-mybatapp
+    ports:
+      - "9324:9324"
+    restart: always
+  testdb-mybatapp:
+    image: mysql:latest
+    container_name: testdb-mybatapp
+    environment:
+      MYSQL_ROOT_PASSWORD: my-secret-pw # [公式サイト](https://hub.docker.com/_/mysql)から引用
+      MYSQL_USER: testuser
+      MYSQL_PASSWORD: testpassword
+      MYSQL_DATABASE: testdb-mybatapp
+    ports:
+      - "3306:3306"
+    restart: always
+    healthcheck: # Dockerコンテナ起動前にアプリが起動してエラーになることを防ぐための設定
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
