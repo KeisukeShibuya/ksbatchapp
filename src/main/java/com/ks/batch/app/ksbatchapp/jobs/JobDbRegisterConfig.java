@@ -1,6 +1,9 @@
 package com.ks.batch.app.ksbatchapp.jobs;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ks.batch.app.ksbatchapp.domain.repository.SampleItemRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
 import org.springframework.batch.core.job.builder.JobBuilder;
@@ -12,7 +15,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
+@RequiredArgsConstructor
 public class JobDbRegisterConfig {
+
+    private final ObjectMapper objectMapper;
 
     @Bean
     public Step dbRegisterStep(JobRepository jobRepository,
@@ -22,10 +28,21 @@ public class JobDbRegisterConfig {
                 .tasklet((_, chunkContext) -> {
 
                     // パラメータ取得
-                    String param = (String) chunkContext.getStepContext().getJobParameters().get("param");
-
-                    if (param == null || param.isEmpty()) {
+                    String paramRaw = (String) chunkContext.getStepContext().getJobParameters().get("param");
+                    String param;
+                    // JSONの場合は"param"フィールドをパース
+                    if (paramRaw != null && paramRaw.trim().startsWith("{")) {
+                        try {
+                            JsonNode jsonNode = objectMapper.readTree(paramRaw);
+                            JsonNode paramNode = jsonNode.get("param");
+                            param = (paramNode != null && !paramNode.isNull()) ? paramNode.asText() : "no param";
+                        } catch (Exception e) {
+                            param = "json parse error";
+                        }
+                    } else if (paramRaw == null || paramRaw.isEmpty()) {
                         param = "no param";
+                    } else {
+                        param = paramRaw;
                     }
 
                     sampleItemRepository.save(param);

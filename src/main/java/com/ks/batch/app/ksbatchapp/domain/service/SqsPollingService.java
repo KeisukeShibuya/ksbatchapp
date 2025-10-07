@@ -11,10 +11,7 @@ import org.springframework.batch.core.launch.JobLauncher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.services.sqs.SqsClient;
-import software.amazon.awssdk.services.sqs.model.DeleteMessageRequest;
-import software.amazon.awssdk.services.sqs.model.GetQueueUrlRequest;
-import software.amazon.awssdk.services.sqs.model.Message;
-import software.amazon.awssdk.services.sqs.model.ReceiveMessageRequest;
+import software.amazon.awssdk.services.sqs.model.*;
 
 import java.util.List;
 import java.util.UUID;
@@ -41,9 +38,18 @@ public class SqsPollingService {
 
         // SQSキュー名からキューのURL（エンドポイント）を取得する
         // 多くのSQS APIではURLが必要となるため事前に取得しておく
-        String queueUrl = sqsClient.getQueueUrl(
-                GetQueueUrlRequest.builder().queueName(queueName).build()
-        ).queueUrl();
+        String queueUrl;
+        try {
+            queueUrl = sqsClient.getQueueUrl(
+                    GetQueueUrlRequest.builder().queueName(queueName).build()
+            ).queueUrl();
+        } catch (QueueDoesNotExistException qe) {
+            log.info("[SQS] キューが存在しません。queueName: {}", queueName);
+            return;
+        } catch (Exception e) {
+            log.error("[SQS] キューURL取得エラー。queueName: {}", queueName, e);
+            return;
+        }
 
         // SQSからメッセージを取得するリクエストを構築する
         ReceiveMessageRequest receiveRequest = ReceiveMessageRequest.builder()
