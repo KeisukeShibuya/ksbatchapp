@@ -66,7 +66,7 @@ public class SqsPollingService {
         }
 
         // メッセージを1件ずつ処理する
-        for (Message message : messages) {
+        messages.forEach(message -> {
             String body = message.body();// SQSメッセージ本体
             String receiptHandle = message.receiptHandle();// メッセージの受信ハンドル（メッセージを特定するための識別子）、受信&削除専用の一時キー※メッセージ削除時に必要
             try {
@@ -90,6 +90,6 @@ public class SqsPollingService {
                 // 処理失敗時は削除せず、可視性タイムアウトでリトライ可能とする
                 log.error("[SQS] メッセージの処理に失敗しました。body={}", body, e);
             }
-        }
+        });
     }
 }
